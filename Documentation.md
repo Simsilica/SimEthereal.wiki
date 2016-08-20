@@ -2,6 +2,8 @@
 
 ## Components
 
+![Overview Diagram](http://imgur.com/Et9dv4q.png)
+
 ### EtherealHost
 
 This is the SpiderMonkey-style HostedService that is registered with the SpiderMonkey
