@@ -1,13 +1,15 @@
 # Documentation
 
-## Usage
-
-## Configuration and Tuning
-
 ## API Javadocs
 
 For detailed API javadoc see: 
-[SimEthereal API Javadoc](http://simsilica.github.io/SimEthereal/javadoc/) 
+[SimEthereal API Javadoc](http://simsilica.github.io/SimEthereal/javadoc/)
+ 
+## Usage
+
+
+## Configuration and Tuning
+
 
 ## Components
 
