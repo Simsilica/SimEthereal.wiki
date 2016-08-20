@@ -42,7 +42,7 @@ Dependencies:
 
 ### Setup Server
 
-Setup the game-specific constants that the client and server will share:
+1. Setup the game-specific constants that the client and server will share:
 ```Java
     private static final int gridSize = 64;
     
@@ -83,9 +83,133 @@ Setup the game-specific constants that the client and server will share:
 
 For a complete example, see: [GameConstants.java](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/GameConstants.java)
 
+2. Add the EtherealHost to SpiderMonkey's Server services:
+```Java
+    EtherealHost ethereal = new EtherealHost(OBJECT_PROTOCOL, 
+                                             ZONE_GRID,
+                                             ZONE_RADIUS);
+    server.getServices().addService(ethereal);
+```
 
+For a complete example of server setup, see: [GameServer.java](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/net/server/GameServer.java)
 
-### Setup Client
+3. Forward game object updates the the ZoneManager retrieved by calling
+EtherealHost.getZones().  This is a game-specific hook-up so it's difficult to
+show a specific example but the code would look something like:
+```Java
+    ZoneManager zones = ethereal.getZones();
+    
+    ...   
+    
+    // On new frame
+    zones.beginUpdate(System.nanoTime());
+    
+    // On each object update
+    zones.updateEntity(objectId, true, objectPosition, objectOrientation, objectWorldBounds); 
+    
+    // At the end of the update frame
+    zones.endUpdate();
+```
+
+For a complete example of a physics listener that forwards to the ZoneManager, see: 
+[ZoneNetworkSystem.PhysicsObserver](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/net/server/ZoneNetworkSystem.java#L77)
+
+4. Finally, at some point during HostedConnection setup, the game code must
+tell the EtherealHost to start hosting the shared space for that client and to
+tell EtherealHost which object ID represents the client.
+```Java
+    // Time to startup the client on HostedConnection conn
+    getService(EtherealHost.class).startHostingOnConnection(conn);
+    getService(EtherealHost.class).setConnectionObject(conn, playerObjectId, playerStartingPosition);    
+```
+
+For an in-context example, see the startHostingOnConnection() method of 
+[GameSessionHostedService](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/net/server/GameSessionHostedService.java#L133)
+
+### Setup Client 
+
+1. Add the EtherealClient to SpiderMonkey's Client services using the same constants
+defined for the server:
+```Java
+    EtherealClient ethereal = new EtherealClient(OBJECT_PROTOCOL,
+                                                 ZONE_GRID,
+                                                 ZONE_RADIUS); 
+    client.getServices().addService(ethereal);
+```
+
+2. Add a SharedObjectListener to get notified about object updates:
+```Java
+    SharedObjectListener gameObjectUpdater = new SharedObjectListener() {
+            public void beginFrame( long time ) {}
+    
+            public void objectUpdated( SharedObject obj ) {
+                Spatial spatial = lookUpSpatialFor(obj.getEntityId());
+                spatial.setLocalTranslation(obj.getWorldPosition().toVector3f());
+                spatial.setLocalRotaiton(obj.getWorldRotation().toQuaternion());
+            }
+    
+            public void objectRemoved( SharedObject obj ) {
+               Spatial spatial = removeSpatialFor(obj.getEntityId());
+               spatial.removeFromParent();
+            }
+    
+            public void endFrame() {}            
+        };
+    client.getServices().getService(EtherealClient.class).addObjectListener(gameObjectUpdater);
+```
+
+### Optionally
+
+For interpolation of the object updates, you can use some existing classes already
+provided.
+
+1. For each object, setup a transition buffer that will record some back-log of
+object state history:
+```Java
+    // A history of 12 should give us about 200 ms of history at 60 FPS
+    // through which to interpolate.  12 * 1/60 = 12/60 = 1/5 = 200 ms.
+    TransitionBuffer<PositionTransition> buffer = new TransitionBuffer<>(12); 
+```
+
+2. In the shared object listener, add the new object state to the transition buffer:
+```Java
+    ....
+
+    @Override
+    public void beginFrame( long frameTime ) {
+        this.frameTime = frameTime; // for pushing time-based updates into the buffers
+    }
+
+    @Override
+    public void objectUpdated( SharedObject obj ) {
+
+        TransitionBuffer<Position> buffer = ...retrieve the buffer for obj.getEntityId()
+        Vector3f pos = obj.getWorldPosition().toVector3f();
+        Quaternion quat = obj.getWorldRotation().toQuaternion();                
+        PositionTransition trans = new PositionTransition(frameTime, pos, quat, visible);
+        buffer.addTransition(trans);
+    }
+    
+    ....    
+```
+
+3. On the render thread, pull interpolated results based on the current time from
+EtherealClient.getTimeSource() and apply them to the spatials.
+
+```Java
+    long time = client.getServices().getService(EtherealClient.class).getTimeSource().getTime();
+    for( Spatial spatial : trackedSpatials ) {
+        TransitionBuffer buffer = get buffer for spatial
+        PositionTransition trans = buffer.getTransition(time);
+        if( trans != null ) {
+            spatial.setLocalTranslation(trans.getPosition(time, true));
+            spatial.setLocalRotation(trans.getRotation(time, true));
+            boolean isVisible = trans.getVisibility(time); 
+            spatial.setCullHint(isVisible ? CullHint.Inherit : CullHintAlways);
+        }                   
+    }
+```
+
 
 ## What Next?
 
