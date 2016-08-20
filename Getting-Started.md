@@ -42,6 +42,49 @@ Dependencies:
 
 ### Setup Server
 
+Setup the game-specific constants that the client and server will share:
+```Java
+    private static final int gridSize = 64;
+    
+    /**
+     *  The 3D zone grid definition that defines how space is broken
+     *  up into network zones.  
+     */
+    public static final ZoneGrid ZONE_GRID = new ZoneGrid(gridSize, gridSize, gridSize);
+ 
+    public static final float MAX_OBJECT_RADIUS = 5;
+    
+    /**
+     *  Defines how many network message bits to encode the elements of position 
+     *  fields.
+     */   
+    public static final Vec3Bits POSITION_BITS = new Vec3Bits(-MAX_OBJECT_RADIUS, 
+                                                              gridSize + MAX_OBJECT_RADIUS,
+                                                              16);
+ 
+    /** 
+     *  Defines how many network message bits to encode the elements of rotation
+     *  fields.  
+     */
+    public static final QuatBits ROTATION_BITS = new QuatBits(12);
+ 
+    /**
+     *  Defines the overall object protocol parameters for how many bits ar used
+     *  to encode the various parts of an object update message.  
+     */   
+    public static final ObjectStateProtocol OBJECT_PROTOCOL 
+                = new ObjectStateProtocol(8, 64, POSITION_BITS, ROTATION_BITS);
+ 
+    /**
+     *  Defines the 3D zone radius around which updates will be sent.
+     */           
+    public static final Vec3i ZONE_RADIUS = new Vec3i(1, 1, 1);
+```
+
+For a complete example, see: [GameConstants.java](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/GameConstants.java)
+
+
+
 ### Setup Client
 
 ## What Next?
