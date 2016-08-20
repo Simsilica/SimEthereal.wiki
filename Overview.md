@@ -21,4 +21,21 @@ how it will be used.
 
 ![Overview Diagram](http://imgur.com/Et9dv4q.png)
 
+The EtherealHost is a standard SpiderMonkey HostedService and is the main server-side 
+component for SimEthereal.  It internally manages the shared object spaces for each client.  
+It contains a ZoneManager that divides space into zones to provide view limits for
+each client.
 
+The game server code can manage its own objects in whatever way is sees
+fit and then simply notify the ZoneManager about the changes.  The
+EtherealHost and its contained components will then make sure each client
+gets the UDP state updates they require.
+
+The EtherealClient is a standard SpiderMonkey ClientService and is the main client-side 
+component for SimEthereal.  It receives the updates over the network and applies them
+to its local view of the SharedObjectSpace.
+
+The game client code can add a SharedObjectListener to the EtherealClient to recieve
+events about object updates.
+
+For more detailed information on each of these parts, see the [Component Documentation](Documentation#components).
