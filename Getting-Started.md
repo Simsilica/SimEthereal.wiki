@@ -42,7 +42,7 @@ Dependencies:
 
 ### Setup Server
 
-1. Setup the game-specific constants that the client and server will share:
+1) Setup the game-specific constants that the client and server will share:
 ```Java
     private static final int gridSize = 64;
     
@@ -83,7 +83,7 @@ Dependencies:
 
 For a complete example, see: [GameConstants.java](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/GameConstants.java)
 
-2. Add the EtherealHost to SpiderMonkey's Server services:
+2) Add the EtherealHost to SpiderMonkey's Server services:
 ```Java
     EtherealHost ethereal = new EtherealHost(OBJECT_PROTOCOL, 
                                              ZONE_GRID,
@@ -93,7 +93,7 @@ For a complete example, see: [GameConstants.java](https://github.com/Simsilica/E
 
 For a complete example of server setup, see: [GameServer.java](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/net/server/GameServer.java)
 
-3. Forward game object updates the the ZoneManager retrieved by calling
+3) Forward game object updates the the ZoneManager retrieved by calling
 EtherealHost.getZones().  This is a game-specific hook-up so it's difficult to
 show a specific example but the code would look something like:
 ```Java
@@ -114,7 +114,7 @@ show a specific example but the code would look something like:
 For a complete example of a physics listener that forwards to the ZoneManager, see: 
 [ZoneNetworkSystem.PhysicsObserver](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/net/server/ZoneNetworkSystem.java#L77)
 
-4. Finally, at some point during HostedConnection setup, the game code must
+4) Finally, at some point during HostedConnection setup, the game code must
 tell the EtherealHost to start hosting the shared space for that client and to
 tell EtherealHost which object ID represents the client.
 ```Java
@@ -128,7 +128,7 @@ For an in-context example, see the startHostingOnConnection() method of
 
 ### Setup Client 
 
-1. Add the EtherealClient to SpiderMonkey's Client services using the same constants
+1) Add the EtherealClient to SpiderMonkey's Client services using the same constants
 defined for the server:
 ```Java
     EtherealClient ethereal = new EtherealClient(OBJECT_PROTOCOL,
@@ -137,7 +137,9 @@ defined for the server:
     client.getServices().addService(ethereal);
 ```
 
-2. Add a SharedObjectListener to get notified about object updates:
+For a complete example of client setup, see: [GameClient](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/net/client/GameClient.java)
+
+2) Add a SharedObjectListener to get notified about object updates:
 ```Java
     SharedObjectListener gameObjectUpdater = new SharedObjectListener() {
             public void beginFrame( long time ) {}
@@ -163,7 +165,7 @@ defined for the server:
 For interpolation of the object updates, you can use some existing classes already
 provided.
 
-1. For each object, setup a transition buffer that will record some back-log of
+1) For each object, setup a transition buffer that will record some back-log of
 object state history:
 ```Java
     // A history of 12 should give us about 200 ms of history at 60 FPS
@@ -171,7 +173,7 @@ object state history:
     TransitionBuffer<PositionTransition> buffer = new TransitionBuffer<>(12); 
 ```
 
-2. In the shared object listener, add the new object state to the transition buffer:
+2) In the shared object listener, add the new object state to the transition buffer:
 ```Java
     ....
 
@@ -193,7 +195,7 @@ object state history:
     ....    
 ```
 
-3. On the render thread, pull interpolated results based on the current time from
+3) On the render thread, pull interpolated results based on the current time from
 EtherealClient.getTimeSource() and apply them to the spatials.
 
 ```Java
@@ -209,6 +211,9 @@ EtherealClient.getTimeSource() and apply them to the spatials.
         }                   
     }
 ```
+
+For an in-context example of updating spatials through a TransitionBuffer, see the various
+subclasses of [ModelViewState.java](https://github.com/Simsilica/Examples/blob/master/sim-eth-basic/src/main/java/example/view/ModelViewState.java) 
 
 
 ## What Next?
