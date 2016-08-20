@@ -1,8 +1,16 @@
-<!-- generated:Sat Aug 20 05:04:42 EDT 2016 -->
+<!-- generated:Sat Aug 20 05:12:46 EDT 2016 -->
 [Buy me a donut at Patreon](https://www.patreon.com/pspeed42?ty=h)
 # Table of Contents
 * [Overview](Overview)
-* [Getting Started](Getting-Started)
+* [Getting Started](Getting-Started#getting-started)
+    * [Checklist](Getting-Started#checklist)
+    * [Project Setup](Getting-Started#project-setup)
+    * [Basic Usage](Getting-Started#basic-usage)
+    * [What Next?](Getting-Started#what-next)
 * [Documentation](Documentation#documentation)
+    * [API Javadocs](Documentation#api-javadocs)
+    * [Usage](Documentation#usage)
+    * [Configuration and Tuning](Documentation#configuration-and-tuning)
+    * [Components](Documentation#components)
 * [Example](Example)
 * [Resources](Resources)
