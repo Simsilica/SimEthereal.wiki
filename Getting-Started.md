@@ -36,6 +36,7 @@ https://github.com/Simsilica/SimEthereal/releases
 Dependencies:
 * JME Networking: should already be a library in your SDK.
 * SimMath: https://github.com/Simsilica/SimMath/releases
+* SiO2: https://github.com/Simsilica/SiO2/releases
 * slf4j: http://www.slf4j.org/download.html  From which you will need at least the API jar.  
 
 ## Basic Usage
